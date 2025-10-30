@@ -16,7 +16,42 @@ library(tidyverse)
 #install.packages("broom")
 library(broom)
 
+# Data import# Install packages if needed (only run once)
+# install.packages("tidyverse")
+# install.packages("broom")
+
+# Load required packages
+library(tidyverse)
+library(broom)
+
 # Data import
+le_data <- read_csv("./data/Life-expectancy-by-state-long.csv")
+
+# Run a regression model with time coded using a linear term
+mod1 <- lm(LE ~ year,
+           data = le_data %>%
+             filter(state == "California", race == "black", sex == "Female"))
+
+# Regression output (broom provides tidy())
+tidy(mod1)
+
+# Plot the results
+ggplot(data = le_data %>%
+         filter(state == "California", race == "black", sex == "Female"),
+       aes(x = year, y = LE)) +
+  geom_point() +
+  theme_bw() +
+  geom_abline(intercept = -232.4959533, slope = 0.1544538)
+
+# Save the plot
+ggsave(
+  plot = last_plot(),
+  filename = "./images/ca-black-women-LE.png",
+  width = 5,
+  height = 5,
+  device = "png"
+)
+
 le_data <- read_csv("./data/Life-expectancy-by-state-long.csv")
 
 # Run a regression model with time coded using a linear term
@@ -36,3 +71,20 @@ ggplot(data = le_data %>% filter(state == "California", race == "black", sex == 
 ggsave(plot = last_plot(), filename = "./images/ca-black-women-LE.png",
        width = 5, height = 5,device = "png"
         )
+
+#7.4
+# Calculate the LE for each state, separately by race and gender:
+le_averages <- le_data %>% 
+  group_by(state, race, sex) %>%
+  summarise(mean_LE = mean(LE)) 
+
+# print the first 10 rows to the screen. By default, R rounds the numeric 
+# information in the display to make it more compact 
+le_averages
+# alternatively, type View(le_averages) in the Console to open up a Viewer 
+# window, or click the table icon beside the le_averages objects in the 
+# Environment pane (upper right hand panel of RStudio).
+
+#save this table as a CSV file in the data sub-folder
+write_csv(le_averages, "./data/le_averages.csv")
+
